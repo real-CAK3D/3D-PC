@@ -89,7 +89,21 @@
   var tools = window.CAK3D_TOOLS || [];
   var toolApps = tools.map(function (t) { return { name: t.name, kind: 'tool', tool: t, color: t.color, glyph: t.glyph, url: t.launch, repo: t.repo }; });
   var terminalApp = { name: 'Terminal', kind: 'stub', builtin: 'terminal', color: '#2b2f36', icon: '>_', url: '' };
-  var allApps = coverApps.concat(toolApps, [terminalApp]);
+  // the cover apps and the maker tools overlap (e.g. Scanimal, MapPI3): keep the first of each
+  // by name or by URL, so the drawer doesn't show the same project twice. The richer cover
+  // entries come first, so they win.
+  var allApps = (function () {
+    var seen = {}, out = [];
+    coverApps.concat(toolApps, [terminalApp]).forEach(function (a) {
+      var byName = String(a.name || '').trim().toLowerCase();
+      var byUrl = String(a.url || '').trim().toLowerCase().replace(/\/$/, '');
+      if (seen['n:' + byName] || (byUrl && seen['u:' + byUrl])) return;
+      seen['n:' + byName] = true;
+      if (byUrl) seen['u:' + byUrl] = true;
+      out.push(a);
+    });
+    return out;
+  })();
   var PINNED = ['Phone', 'Messages', 'Camera', 'Music', 'Settings'];
   function findApp(name) {
     var n = String(name || '').toLowerCase();
