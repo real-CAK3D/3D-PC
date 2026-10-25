@@ -31,6 +31,12 @@
   #player.on { display: block; }
   #back { position: fixed; top: 8px; left: 8px; z-index: 10; display: none; }
   #player.on ~ #back { display: block; }
+  .offline { grid-column: 1 / -1; max-width: 640px; margin: 40px auto; padding: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+  .offline h2 { margin: 0 0 10px; color: var(--ink); }
+  .offline p { color: var(--dim); line-height: 1.6; }
+  .offline-actions { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .offline-actions .btn, .offline-actions button { display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--panel); color: var(--ink); text-decoration: none; cursor: pointer; font: inherit; }
+  .offline-actions .btn:hover, .offline-actions button:hover { background: var(--accent); color: #fff; }
 </style>
 </head>
 <body>
@@ -68,7 +74,12 @@
     try { localStorage.setItem('cak3d-rom-library', lib); } catch (e) {}
     statusEl.textContent = 'Loading library...';
     grid.innerHTML = '';
-    fetch(lib + 'index.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (data) {
+    fetch(lib + 'index.json').then(function (r) {
+      if (!r.ok) throw r.status;
+      var ct = r.headers.get('content-type') || '';
+      if (ct.indexOf('json') < 0) return r.text().then(function (t) { try { return JSON.parse(t); } catch (e) { throw 'not-json'; } });
+      return r.json();
+    }).then(function (data) {
       allGames = data.games || [];
       var systems = {};
       allGames.forEach(function (g) { systems[g.system] = (systems[g.system] || 0) + 1; });
@@ -76,8 +87,31 @@
         return '<option value="' + k + '">' + (NAMES[k] || k) + ' (' + systems[k] + ')</option>';
       }).join('');
       render();
-    }).catch(function () {
-      statusEl.textContent = "Can't reach the ROM library. Make sure you're on Tailscale, and if Chrome asked to let this site access devices on your local network, choose Allow (then press Load library). You can still play a file from this device.";
+    }).catch(function (err) {
+      statusEl.textContent = '';
+      grid.innerHTML = '';
+      var box = document.createElement('div');
+      box.className = 'offline';
+      var wrong = err === 'not-json';
+      box.innerHTML =
+        '<h2>' + (wrong ? 'That address is answering, but not with games' : "Can't reach the ROM library") + '</h2>' +
+        '<p>' + (wrong
+          ? 'Something else is running on the ROM library address. Check that the CAK3D ROM server is up on the nukebox.'
+          : "Make sure you're on Tailscale. If Chrome asked to let this site reach devices on your local network, choose <b>Allow</b>, then press Try again.") + '</p>';
+      var row = document.createElement('div');
+      row.className = 'offline-actions';
+      var retry = document.createElement('button');
+      retry.textContent = 'Try again';
+      retry.onclick = load;
+      var openTab = document.createElement('a');
+      openTab.textContent = 'Open the library in a new tab';
+      openTab.href = lib;
+      openTab.target = '_blank';
+      openTab.rel = 'noopener';
+      openTab.className = 'btn';
+      row.append(retry, openTab);
+      box.appendChild(row);
+      grid.appendChild(box);
     });
   }
 

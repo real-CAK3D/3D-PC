@@ -5,8 +5,8 @@
  * Serves a folder of ROMs (default E:\Roms) with CORS and an index.json the
  * emulator reads. Keep it on your tailnet only:
  *
- *   node tools/rom-server.mjs "E:\Roms" 4200
- *   tailscale serve --bg --https=8420 http://127.0.0.1:4200
+ *   node tools/rom-server.mjs "E:\Roms" 8199
+ *   tailscale serve --bg --https=8420 http://127.0.0.1:8199
  *
  * Then the PS5 library URL is https://<this-machine>.<tailnet>.ts.net:8420/
  * (it works from the PC itself and from your phone on Tailscale). Nothing here
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { join, extname, basename, dirname, relative, sep } from 'node:path';
 
 const ROOT = process.argv[2] || 'E:\\Roms';
-const PORT = Number(process.argv[3] || 4200);
+const PORT = Number(process.argv[3] || 8199);
 const HOST = '127.0.0.1'; // tailscale serve proxies to this; nothing else can reach it
 
 // file extension -> EmulatorJS core
