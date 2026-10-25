@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import Application from '../../Application';
-import { CameraKey } from '../../Camera/Camera';
 import { menu } from './ContextMenu';
+import Application from '../../Application';
 import { canvasTexture, CM, inspectable, mat, RoundedBoxGeometry, shadows } from './props';
 import { ROOM } from './Room';
 import { StashItem } from './stash';
@@ -9,21 +8,30 @@ import { StashItem } from './stash';
 /**
  * CAK3D's electronics bench on the back wall above the desk: a pegboard and two
  * floating shelves holding the real hardware CAK3D tinkers with — a Raspberry Pi
- * 5, a couple of ESP32 devkits, a Seeed XIAO ESP32-S3, Heltec and T-Beam
- * Meshtastic nodes, the Cheap Yellow Display, a LilyGo T-Embed, breadboards and
- * tools. Click a board to look at it, click again (or right-click) to open the
- * project it runs on the PC.
+ * 5, ESP32 devboards running the Marauder and the Hu-Motian radar, thumb-sized
+ * Seeed XIAO boards (Biscuit, WhatTheFlock), a couple of Meshtastic LoRa nodes
+ * (a Wio Tracker and a XIAO + LoRa), and the Cheap Yellow Display. Each board is
+ * modelled with its real tells — a screen, an antenna, a GPIO header, an RF can,
+ * a USB-C port — so you can pick it out. Click one to look, click again (or
+ * right-click) to open the project it runs on the PC.
  */
 
 type Board = {
     name: string;
-    sub: string; // the chip / board, printed on the silkscreen
-    w: number; // board size in cm
+    sub: string; // the chip, printed on the silkscreen
+    w: number; // real board size, cm
     d: number;
     color: string; // PCB color
     led?: string; // a lit status LED
-    open?: StashItem; // what clicking it opens on the PC
-    note?: string; // a right-click quip when there's nothing to open
+    open?: StashItem; // what clicking it opens
+    note?: string; // a right-click quip
+    screen?: 'cyd' | 'wio'; // a display covering most of the top
+    antenna?: boolean; // a LoRa whip antenna
+    gpio?: boolean; // a 40-pin header (the Pi)
+    ports?: boolean; // USB / Ethernet blocks (the Pi)
+    shield?: boolean; // an RF can over the radio (ESP32 modules)
+    usbc?: boolean; // a USB-C connector on the near edge
+    tiny?: boolean; // a thumb-sized XIAO: castellated gold edges
 };
 
 const gh = (repo: string) => `https://github.com/real-CAK3D/${repo}`;
@@ -36,72 +44,94 @@ const BOARDS: Board[] = [
         d: 5.6,
         color: '#1f7a3f',
         led: '#ff3b30',
-        open: { name: 'MapPI3', description: 'Trail mapping on the Pi.', url: 'http://mappi3.tailac984b.ts.net/', repo: gh('MapPI3') },
-    },
-    {
-        name: 'ESP32 DevKit',
-        sub: 'ESP32-D0WD-V3',
-        w: 5.5,
-        d: 2.8,
-        color: '#1a1a20',
-        led: '#3d8bff',
-        note: 'One of two devkits on the NukeBox. ESP-NOW range tests live here.',
-    },
-    {
-        name: 'Seeed XIAO ESP32-S3',
-        sub: 'XIAO ESP32-S3 Sense',
-        w: 2.1,
-        d: 1.75,
-        color: '#101014',
-        led: '#5bff8a',
-        open: { name: 'WhatTheFlock', description: 'Flock-radar on the XIAO S3 Sense.', url: 'https://github.com/real-CAK3D/WhatTheFlock', repo: gh('WhatTheFlock') },
-    },
-    {
-        name: 'Heltec WiFi LoRa 32 V3',
-        sub: 'ESP32-S3 · SX1262',
-        w: 5.1,
-        d: 2.54,
-        color: '#2a2a30',
-        led: '#ffd23d',
-        note: 'Meshtastic node. US region, long-fast. OLED shows the mesh.',
-    },
-    {
-        name: 'LILYGO T-Beam',
-        sub: 'ESP32 · SX1276 · GPS',
-        w: 10,
-        d: 3.3,
-        color: '#14141a',
-        led: '#ff6a00',
-        note: 'Meshtastic with GPS. The one that goes in the truck.',
+        gpio: true,
+        ports: true,
+        open: { name: 'MapPI3', description: 'Trail mapping on the Pi 5.', url: 'http://mappi3.tailac984b.ts.net/', repo: gh('MapPI3') },
     },
     {
         name: 'Cheap Yellow Display',
         sub: 'ESP32-2432S028R',
         w: 8.6,
         d: 5,
-        color: '#b38b1a',
+        color: '#c7a01a',
         led: '#ffcf4d',
-        open: { name: 'CYD-Buddy', description: 'A desk-buddy face for the Cheap Yellow Display.', url: 'https://github.com/real-CAK3D/CYD-Buddy', repo: gh('CYD-Buddy') },
+        screen: 'cyd',
+        usbc: true,
+        open: { name: 'CYD-Buddy', description: 'A desk-buddy face for the Cheap Yellow Display.', url: gh('CYD-Buddy'), repo: gh('CYD-Buddy') },
     },
     {
-        name: 'LILYGO T-Embed C1101',
-        sub: 'ESP32-S3 · CC1101',
-        w: 6.5,
+        name: 'ESP32 Marauder',
+        sub: 'ESP32 DevKit v1',
+        w: 5.5,
         d: 2.8,
-        color: '#101016',
-        led: '#c040ff',
-        note: 'Sub-GHz deck. Runs the Marauder / Bruce builds.',
+        color: '#161a22',
+        led: '#3d8bff',
+        shield: true,
+        usbc: true,
+        open: { name: 'ESP32 Marauder', description: "justcallmekoko's ESP32 WiFi/BLE toolkit. Display-only here.", url: 'https://github.com/justcallmekoko/ESP32Marauder', repo: 'https://github.com/justcallmekoko/ESP32Marauder' },
     },
     {
-        name: 'Biscuit (Xteink X4)',
-        sub: 'ESP32-C3 · e-ink',
-        w: 7,
-        d: 4.4,
-        color: '#5a3a1a',
+        name: 'Hu-Motian radar',
+        sub: 'ESP32 + LD2410B',
+        w: 5.5,
+        d: 2.8,
+        color: '#2a1030',
+        led: '#c040ff',
+        shield: true,
+        usbc: true,
+        open: { name: 'Hu-Motian', description: 'A human radar: ESP32 + a 24GHz mmWave sensor, with a live 3D dashboard.', url: gh('Hu-Motian'), repo: gh('Hu-Motian') },
+    },
+    {
+        name: 'Wio Tracker',
+        sub: 'Meshtastic · LoRa',
+        w: 5.2,
+        d: 2.6,
+        color: '#141821',
+        led: '#5bff8a',
+        screen: 'wio',
+        antenna: true,
+        usbc: true,
+        open: { name: 'Meshtastic', description: 'Off-grid LoRa mesh. The Wio Tracker node (screen, out of its case).', url: 'https://client.meshtastic.org/', repo: 'https://meshtastic.org/' },
+    },
+    {
+        name: 'XIAO + LoRa',
+        sub: 'XIAO ESP32 · SX1262',
+        w: 2.1,
+        d: 1.75,
+        color: '#101014',
+        led: '#ffd23d',
+        antenna: true,
+        tiny: true,
+        usbc: true,
+        note: 'The second Meshtastic node: a thumb-sized Seeed XIAO with a LoRa expansion.',
+    },
+    {
+        name: 'Biscuit',
+        sub: 'Seeed XIAO ESP32',
+        w: 2.1,
+        d: 1.75,
+        color: '#101014',
         led: '#ff9b3d',
-        open: { name: 'Biscuit', description: "Biscuit firmware for the Xteink X4 ESP32-C3 e-ink reader.", url: 'https://github.com/yattsu/biscuit', repo: 'https://github.com/yattsu/biscuit' },
+        tiny: true,
+        usbc: true,
+        open: { name: 'Biscuit', description: 'Biscuit firmware on a Seeed XIAO ESP32 (yattsu/biscuit).', url: 'https://github.com/yattsu/biscuit', repo: 'https://github.com/yattsu/biscuit' },
+    },
+    {
+        name: 'WhatTheFlock',
+        sub: 'XIAO ESP32-S3 Sense',
+        w: 2.1,
+        d: 1.75,
+        color: '#101014',
+        led: '#5bd1ff',
+        tiny: true,
+        usbc: true,
+        open: { name: 'WhatTheFlock', description: 'Flock-radar scanner on the XIAO ESP32-S3 Sense.', url: gh('WhatTheFlock'), repo: gh('WhatTheFlock') },
     },
 ];
+
+// stand the boards up on the shelf, leaning back on the pegboard (near vertical, component side to the room)
+const TILT = 1.28;
+const PB = { w: 3200, h: 2000 };
 
 export default class MakerCorner {
     application: Application;
@@ -116,12 +146,10 @@ export default class MakerCorner {
 
     build() {
         const g = new THREE.Group();
-        // on the back wall, above the left half of the desk (monitor is around x 0)
-        const WALL = ROOM.back + 40;
-        g.position.set(-2250, 0, WALL);
+        // on the back wall, above the left half of the desk (the monitor is around x 0)
+        g.position.set(-2250, 0, ROOM.back + 40);
 
         // pegboard: a tan perforated panel
-        const PB = { w: 3200, h: 2000 };
         const peg = canvasTexture(256, 160, (ctx, w, h) => {
             ctx.fillStyle = '#d7b982';
             ctx.fillRect(0, 0, w, h);
@@ -157,7 +185,6 @@ export default class MakerCorner {
         title.position.set(0, 2380, 20);
         g.add(title);
 
-        // tools hung on the pegboard: pliers, cutters, a soldering iron, a multimeter
         this.hangTools(g);
 
         // two floating shelves holding the boards
@@ -173,101 +200,192 @@ export default class MakerCorner {
                 g.add(bracket);
             }
         }
-
-        // lay the boards out across the two shelves
-        const top = BOARDS.slice(0, 4);
-        const bottom = BOARDS.slice(4);
-        this.row(g, top, shelfY[1] + 30 + 90, 250);
-        this.row(g, bottom, shelfY[0] + 30 + 90, 250);
+        // the shelf top surface the boards stand on
+        this.row(g, BOARDS.slice(0, 4), shelfY[1] + 30, 250);
+        this.row(g, BOARDS.slice(4), shelfY[0] + 30, 250);
 
         this.scene.add(shadows(g, true, false));
     }
 
-    row(g: THREE.Group, boards: Board[], y: number, z: number) {
-        const span = 2700;
+    row(g: THREE.Group, boards: Board[], shelfTop: number, z: number) {
+        const span = 2850;
         const step = span / boards.length;
         boards.forEach((b, i) => {
             const x = -span / 2 + step * (i + 0.5);
-            g.add(this.board(b, x, y, z));
+            g.add(this.board(b, x, shelfTop, z));
         });
     }
 
-    /** One little PCB with a silkscreen label, standing on a shelf */
-    board(b: Board, x: number, y: number, z: number) {
+    /** One board, modelled with its real tells, stood up on the shelf */
+    board(b: Board, x: number, shelfTop: number, z: number) {
         const grp = new THREE.Group();
-        // stood up on the shelf, leaning back on the pegboard so the silkscreen faces the room
-        grp.position.set(x, y, z - 1 * CM);
-        grp.rotation.x = -1.15;
-        // a little larger than life so the tiny boards (the XIAO is 21mm) still read on the shelf
-        const SCALE = 1.7;
+        // scale so the thumb-sized boards still read, without blowing the big ones up
+        const SCALE = THREE.MathUtils.clamp(6 / Math.max(b.w, b.d), 1, 2.8);
         const W = b.w * CM * SCALE;
         const D = b.d * CM * SCALE;
-        const label = canvasTexture(256, Math.max(64, Math.round((256 * b.d) / b.w)), (ctx, w, h) => {
+        const TH = 0.22 * CM;
+        const dark = mat.std('#0b0b0f', 0.5);
+        const gold = mat.std('#c9a84a', 0.35, 0.8);
+        const silver = mat.std('#c4c8d0', 0.3, 0.9);
+
+        // the PCB, with a silkscreen label on the top face (+y)
+        const label = canvasTexture(256, Math.max(96, Math.round((256 * b.d) / b.w)), (ctx, w, h) => {
             ctx.fillStyle = b.color;
             ctx.fillRect(0, 0, w, h);
-            // a few traces and pads for flavour
-            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-            ctx.lineWidth = 2;
-            for (let i = 0; i < 6; i++) {
-                ctx.beginPath();
-                ctx.moveTo(Math.random() * w, Math.random() * h);
-                ctx.lineTo(Math.random() * w, Math.random() * h);
-                ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            for (let i = 0; i < 5; i++) ctx.fillRect(Math.random() * w, Math.random() * h, w * 0.3, 1.5);
+            if (!b.screen) {
+                ctx.fillStyle = '#e8e8ee';
+                ctx.textAlign = 'center';
+                ctx.font = `bold ${Math.round(h * 0.16)}px "Courier New", monospace`;
+                ctx.fillText(b.name.toUpperCase().slice(0, 18), w / 2, h * 0.86);
+                ctx.font = `${Math.round(h * 0.12)}px "Courier New", monospace`;
+                ctx.fillStyle = '#9be69b';
+                ctx.fillText(b.sub, w / 2, h * 0.97);
             }
-            ctx.fillStyle = 'rgba(0,0,0,0.5)';
-            ctx.fillRect(w * 0.18, h * 0.2, w * 0.64, h * 0.42); // the chip
-            ctx.fillStyle = '#e8e8ee';
-            ctx.textAlign = 'center';
-            ctx.font = `bold ${Math.round(h * 0.17)}px "Courier New", monospace`;
-            ctx.fillText(b.name.toUpperCase(), w / 2, h * 0.78);
-            ctx.font = `${Math.round(h * 0.12)}px "Courier New", monospace`;
-            ctx.fillStyle = '#9be69b';
-            ctx.fillText(b.sub, w / 2, h * 0.93);
         });
-        const pcb = new THREE.Mesh(new THREE.BoxGeometry(W, 0.3 * CM, D), [
-            mat.std(b.color, 0.6),
-            mat.std(b.color, 0.6),
-            new THREE.MeshStandardMaterial({ map: label, roughness: 0.55 }),
-            mat.std(b.color, 0.6),
-            mat.std(b.color, 0.6),
-            mat.std(b.color, 0.6),
-        ]);
-        pcb.position.y = 0.15 * CM;
+        const faces = [mat.std(b.color, 0.6), mat.std(b.color, 0.6), new THREE.MeshStandardMaterial({ map: label, roughness: 0.55 }), mat.std(b.color, 0.6), mat.std(b.color, 0.6), mat.std(b.color, 0.6)];
+        const pcb = new THREE.Mesh(new THREE.BoxGeometry(W, TH, D), faces);
+        pcb.position.y = TH / 2;
         grp.add(pcb);
-        // header pins along one edge
-        const pins = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 0.5 * CM, 0.3 * CM), mat.std('#1a1a1a', 0.4, 0.7));
-        pins.position.set(0, 0.45 * CM, -D / 2 + 0.3 * CM);
-        grp.add(pins);
+        const topY = TH; // the component side
+
+        if (b.tiny) {
+            // castellated gold pads down the two long edges
+            for (const sx of [-1, 1]) {
+                const edge = new THREE.Mesh(new THREE.BoxGeometry(0.25 * CM, TH, D * 0.82), gold);
+                edge.position.set(sx * (W / 2 - 0.12 * CM), TH / 2, 0);
+                grp.add(edge);
+            }
+        }
+        if (b.shield) {
+            // an RF can (brushed metal box) over the radio
+            const can = new THREE.Mesh(new RoundedBoxGeometry(W * 0.5, 0.45 * CM, D * 0.7, 1, 0.08 * CM), silver);
+            can.position.set(-W * 0.18, topY + 0.22 * CM, 0);
+            grp.add(can);
+        }
+        if (b.screen) {
+            // a glass display covering most of the board
+            const sw = W * 0.9;
+            const sh = D * 0.82;
+            const bezel = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.08 * CM, sh), dark);
+            bezel.position.set(0, topY + 0.04 * CM, 0);
+            const face = new THREE.Mesh(new THREE.PlaneGeometry(sw * 0.9, sh * 0.86), new THREE.MeshBasicMaterial({ map: this.screenTex(b.screen) }));
+            face.rotation.x = -Math.PI / 2;
+            face.position.set(0, topY + 0.09 * CM, 0);
+            grp.add(bezel, face);
+        }
+        if (b.gpio) {
+            // a black 2x20 header block along the top long edge
+            const header = new THREE.Mesh(new THREE.BoxGeometry(W * 0.82, 0.5 * CM, 0.5 * CM), dark);
+            header.position.set(0, topY + 0.25 * CM, -D / 2 + 0.45 * CM);
+            grp.add(header);
+            // the big BCM SoC can in the middle
+            const soc = new THREE.Mesh(new RoundedBoxGeometry(1.4 * CM, 0.3 * CM, 1.4 * CM, 1, 0.05 * CM), silver);
+            soc.position.set(-W * 0.05, topY + 0.15 * CM, D * 0.05);
+            grp.add(soc);
+        }
+        if (b.ports) {
+            // the Pi's stacked USB + Ethernet on the near edge
+            const usb = (xoff: number, c: string) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(1.1 * CM, 0.7 * CM, 1.5 * CM), mat.std(c, 0.4, 0.8));
+                m.position.set(xoff, topY + 0.35 * CM, D / 2 - 0.5 * CM);
+                grp.add(m);
+            };
+            usb(W / 2 - 0.9 * CM, '#2a2a2e');
+            usb(W / 2 - 2.2 * CM, '#1e3a6e');
+        }
+        if (b.usbc) {
+            // a USB-C connector on the near edge (rests toward the shelf once tilted)
+            const port = new THREE.Mesh(new RoundedBoxGeometry(0.9 * CM, 0.32 * CM, 0.4 * CM, 1, 0.12 * CM), silver);
+            port.position.set(b.gpio || b.ports ? -W / 2 + 0.6 * CM : 0, topY + 0.12 * CM, D / 2 - 0.1 * CM);
+            grp.add(port);
+        }
+        if (b.antenna) {
+            // a u.FL pigtail into a short black LoRa whip, angled up off a corner
+            const ant = new THREE.Group();
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * CM, 0.22 * CM, 0.5 * CM, 10), dark);
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * CM, 0.1 * CM, 5.5 * CM, 10), dark);
+            rod.position.y = 3 * CM;
+            const tip = new THREE.Mesh(new THREE.SphereGeometry(0.16 * CM, 10, 8), dark);
+            tip.position.y = 5.7 * CM;
+            ant.add(base, rod, tip);
+            ant.position.set(W / 2 - 0.4 * CM, topY, -D / 2 + 0.4 * CM);
+            ant.rotation.x = 0.25;
+            grp.add(ant);
+        }
         if (b.led) {
             const ledMat = new THREE.MeshBasicMaterial({ color: b.led });
-            const led = new THREE.Mesh(new THREE.BoxGeometry(0.22 * CM, 0.22 * CM, 0.22 * CM), ledMat);
-            led.position.set(W / 2 - 0.5 * CM, 0.4 * CM, D / 2 - 0.5 * CM);
+            const led = new THREE.Mesh(new THREE.BoxGeometry(0.18 * CM, 0.14 * CM, 0.18 * CM), ledMat);
+            led.position.set(-W / 2 + 0.5 * CM, topY + 0.07 * CM, D / 2 - 0.5 * CM);
             grp.add(led);
             this.leds.push({ mat: ledMat, base: new THREE.Color(b.led), phase: Math.random() * Math.PI * 2 });
         }
 
-        inspectable(grp, new THREE.Vector3(0, 0.35, 1));
-        grp.userData.menuTitle = b.name;
+        // stand it up, component side to the room, resting its bottom edge on the shelf and leaning on the pegboard
+        grp.rotation.x = TILT;
+        const reach = (D / 2) * Math.sin(TILT) + TH;
+        grp.position.set(x, shelfTop + reach, z - (D / 2) * Math.cos(TILT) + 0.6 * CM);
+
+        // a small dark stand foot behind it, so it clearly leans rather than floats
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(W * 0.5, 0.5 * CM, 1.4 * CM), mat.std('#15151a', 0.6));
+        foot.position.set(x, shelfTop + 0.25 * CM, z + 1.1 * CM);
+        const holder = new THREE.Group();
+        holder.add(grp, foot);
+
+        inspectable(holder, new THREE.Vector3(0, 0.3, 1));
+        holder.userData.menuTitle = b.name;
         const open = () => {
             const stash = this.application.world.deskStash;
             if (stash && b.open) stash.loadOnPc(b.open, 'desk');
         };
-        const items = [{ label: 'Look closer', run: () => this.application.world.deskStash.inspect(grp) }];
+        const items: { label: string; run?: () => void; say?: string }[] = [{ label: 'Look closer', run: () => this.application.world.deskStash.inspect(holder) }];
         if (b.open) {
-            grp.userData.onClick = open;
+            holder.userData.onClick = open;
             items.push({ label: `Open ${b.open.name}`, run: open });
         }
-        items.push({ label: 'Read the silkscreen', run: () => {}, ...(b.note ? { say: b.note } : { say: `${b.name} — ${b.sub}.` }) } as any);
-        menu(grp, items as any);
-        return grp;
+        items.push({ label: 'Read the silkscreen', say: b.note || `${b.name} — ${b.sub}.` });
+        menu(holder, items);
+        return holder;
     }
 
-    /** A few tools hanging on the pegboard */
+    /** The little screen a board shows */
+    screenTex(kind: 'cyd' | 'wio') {
+        return canvasTexture(128, 96, (ctx, w, h) => {
+            ctx.fillStyle = '#05080c';
+            ctx.fillRect(0, 0, w, h);
+            if (kind === 'cyd') {
+                // CYD-Buddy's face: two eyes on a dark screen
+                ctx.fillStyle = '#5bd1ff';
+                for (const ex of [w * 0.34, w * 0.66]) {
+                    ctx.beginPath();
+                    ctx.arc(ex, h * 0.45, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.strokeStyle = '#5bd1ff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(w / 2, h * 0.6, 16, 0.1 * Math.PI, 0.9 * Math.PI);
+                ctx.stroke();
+            } else {
+                // Wio Tracker: a Meshtastic node list
+                ctx.fillStyle = '#5bff8a';
+                ctx.font = 'bold 13px "Courier New", monospace';
+                ctx.fillText('MESH  3 nodes', 6, 16);
+                ctx.fillStyle = '#9be69b';
+                ctx.font = '11px "Courier New", monospace';
+                ctx.fillText('!a1b2  -72dB', 6, 36);
+                ctx.fillText('!c3d4  -88dB', 6, 52);
+                ctx.fillText('CAK3D  ok', 6, 72);
+            }
+        });
+    }
+
+    /** Tools hung on the pegboard */
     hangTools(g: THREE.Group) {
         const steel = mat.std('#b8bcc4', 0.3, 0.9);
         const handle = (c: string) => mat.std(c, 0.5);
 
-        // soldering iron on a stand
         const iron = new THREE.Group();
         const ironHandle = new THREE.Mesh(new THREE.CylinderGeometry(1.2 * CM, 1 * CM, 10 * CM, 12), handle('#1e5bb8'));
         ironHandle.rotation.z = Math.PI / 2;
@@ -275,11 +393,10 @@ export default class MakerCorner {
         tip.rotation.z = Math.PI / 2;
         tip.position.x = 7.5 * CM;
         iron.add(ironHandle, tip);
-        iron.position.set(1050, 1500, 60);
+        iron.position.set(1080, 1490, 55);
         iron.rotation.z = -0.35;
         g.add(iron);
 
-        // pliers and side cutters: a simple X of two handles
         const tool = (x: number, c: string, open: number) => {
             const t = new THREE.Group();
             for (const s of [-1, 1]) {
@@ -293,13 +410,12 @@ export default class MakerCorner {
                 half.add(arm, jaw);
                 t.add(half);
             }
-            t.position.set(x, 1500, 60);
+            t.position.set(x, 1500, 55);
             g.add(t);
         };
-        tool(-900, '#c42b2b', 0.12);
-        tool(-500, '#ffd23d', 0.16);
+        tool(-1000, '#c42b2b', 0.12);
+        tool(-640, '#ffd23d', 0.16);
 
-        // a multimeter hung on the board
         const dmm = new THREE.Mesh(new RoundedBoxGeometry(11 * CM, 16 * CM, 3 * CM, 2, 1 * CM), mat.std('#e0a21a', 0.5));
         const dmmScreen = new THREE.Mesh(
             new THREE.PlaneGeometry(8 * CM, 4 * CM),
@@ -316,23 +432,17 @@ export default class MakerCorner {
         );
         dmmScreen.position.set(0, 4 * CM, 1.6 * CM);
         dmm.add(dmmScreen);
-        dmm.position.set(500, 1480, 70);
+        dmm.position.set(1340, 1040, 65);
         dmm.rotation.z = 0.1;
         g.add(dmm);
 
-        // a little coil of solder
         const solder = new THREE.Mesh(new THREE.TorusGeometry(4 * CM, 1.6 * CM, 10, 24), mat.std('#8a8f99', 0.4, 0.7));
-        solder.position.set(1280, 1050, 80);
+        solder.rotation.x = Math.PI / 2;
+        solder.position.set(-1250, 1050, 75);
         g.add(solder);
-
-        // a breadboard on the top shelf's wall with some jumper wires
-        const bb = new THREE.Mesh(new RoundedBoxGeometry(16 * CM, 6 * CM, 1 * CM, 2, 0.3 * CM), mat.std('#f0f0f0', 0.6));
-        bb.position.set(-1150, 1050, 70);
-        g.add(bb);
     }
 
     update() {
-        // the status LEDs breathe a little
         const t = this.application.time.elapsed;
         for (const l of this.leds) {
             const k = 0.55 + 0.45 * Math.sin(t * 0.004 + l.phase);
