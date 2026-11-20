@@ -6,6 +6,7 @@ import InterfaceUI from './components/InterfaceUI';
 import StereoPanel from './components/StereoPanel';
 import ControllerLegend from './components/ControllerLegend';
 import PhoneScreen from './components/PhoneScreen';
+import CertificatePanel from './components/CertificatePanel';
 import eventBus from './EventBus';
 import './style.css';
 
@@ -25,6 +26,7 @@ const App = () => {
             <StereoPanel />
             <ControllerLegend />
             <PhoneScreen />
+            <CertificatePanel />
         </div>
     );
 };

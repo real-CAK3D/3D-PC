@@ -24,6 +24,7 @@ import Laptop from './Stoner/Laptop';
 import Phone from './Stoner/Phone';
 import MakerCorner from './Stoner/MakerCorner';
 import ContextMenu from './Stoner/ContextMenu';
+import Certificates from './Stoner/Certificates';
 import { ROOM } from './Stoner/Room';
 import * as THREE from 'three';
 export default class World {
@@ -55,6 +56,7 @@ export default class World {
     phone: Phone;
     makerCorner: MakerCorner;
     contextMenu: ContextMenu;
+    certificates: Certificates;
 
     constructor() {
         this.application = new Application();
@@ -88,6 +90,7 @@ export default class World {
         this.toolbox = new Toolbox();
         this.makerCorner = new MakerCorner();
         this.outdoors = new Outdoors();
+        this.certificates = new Certificates(); // before DeskStash, which collects everything clickable
         this.deskStash = new DeskStash();
         this.deskInputs = new DeskInputs();
         this.contextMenu = new ContextMenu();
