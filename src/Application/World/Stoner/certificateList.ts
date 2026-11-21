@@ -39,6 +39,27 @@ export const CERTIFICATES: Certificate[] = [
         url: 'https://bdubetest.vercel.app',
         urlLabel: 'Visit the shop',
     },
+    {
+        id: 'spac3-gh0st',
+        done: true,
+        title: 'Certificate of Completion',
+        awardedTo: 'Spac3-Gh0st',
+        forWhat: 'Raspberry Pi 5 hacker-companion & home-lab dashboard',
+        summary:
+            'A Pwnagotchi-inspired companion for the Raspberry Pi 5 with a face, a voice and moods of its own, keeping watch over a home lab: Wi-Fi, Bluetooth and network awareness, Pi health and services, GPS and sensors, all from a glass-style dashboard that works on the Pi or any device on the tailnet. Built for owned networks only, with no attack automation.',
+        highlights: [
+            'Animated ghost face and voice whose mood follows CPU heat, motion, light and weather',
+            'Passive Wi-Fi, Bluetooth and LAN awareness, known-network vault and WiGLE export',
+            'Pi health: vitals with live sparklines, UPS power, service watchdog for SSH, Tailscale, Jellyfin and gpsd',
+            'CrowPi GPS map and sensor panel, camera watch with YOLO vision history',
+            "God's Eye View 3D globe, Meshtastic gateways over Wi-Fi and Bluetooth",
+            '25+ native plugins, Pwnagotchi plugin compatibility, 10 themes and a Ctrl+K command palette',
+        ],
+        stack: 'Python · Raspberry Pi 5 · JavaScript · Tailscale · GPLv3',
+        issued: 'October 2026',
+        url: 'https://github.com/real-CAK3D/Spac3-Gh0st',
+        urlLabel: 'See it on GitHub',
+    },
 ];
 
 /** Always four frames: the finished builds first, then reserved blanks. */
