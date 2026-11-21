@@ -46,9 +46,9 @@ export const CERTIFICATES: Certificate[] = [
         awardedTo: 'Spac3-Gh0st',
         forWhat: 'Raspberry Pi 5 hacker-companion & home-lab dashboard',
         summary:
-            'A Pwnagotchi-inspired companion for the Raspberry Pi 5 with a face, a voice and moods of its own, keeping watch over a home lab: Wi-Fi, Bluetooth and network awareness, Pi health and services, GPS and sensors, all from a glass-style dashboard that works on the Pi or any device on the tailnet. Built for owned networks only, with no attack automation.',
+            'A Pwnagotchi-inspired companion for the Raspberry Pi 5 with a Pwnagotchi-style face and moods, keeping watch over a home lab: Wi-Fi, Bluetooth and network awareness, Pi health and services, GPS and sensors, all from a glass-style dashboard that works on the Pi or any device on the tailnet. Built for owned networks only, with no attack automation.',
         highlights: [
-            'Animated ghost face and voice whose mood follows CPU heat, motion, light and weather',
+            'Pwnagotchi-style face with moods and status lines that react to CPU heat, motion, light and weather',
             'Passive Wi-Fi, Bluetooth and LAN awareness, known-network vault and WiGLE export',
             'Pi health: vitals with live sparklines, UPS power, service watchdog for SSH, Tailscale, Jellyfin and gpsd',
             'CrowPi GPS map and sensor panel, camera watch with YOLO vision history',
