@@ -765,10 +765,10 @@
     }
     function projectsIndex() {
         var out = [];
-        D.featured.forEach(function (p) { out.push({ name: p.name, sub: 'Featured', url: p.url || p.repo, text: p.description }); });
-        D.apps.forEach(function (p) { out.push({ name: p.name, sub: p.language || 'Project', url: p.url || p.repo, text: p.description }); });
+        D.featured.forEach(function (p) { out.push({ name: p.name, sub: 'Featured', url: p.url || p.hub, text: p.description }); });
+        D.apps.forEach(function (p) { out.push({ name: p.name, sub: p.platforms || 'Project', url: p.url || p.hub, text: p.description }); });
         D.sites.forEach(function (p) { out.push({ name: p.name, sub: 'Site', url: p.url, text: p.note || '' }); });
-        D.papers.forEach(function (p) { out.push({ name: p.name, sub: 'Paper · ' + p.when, url: p.repo || D.NEWSSTAND_URL, text: p.motto }); });
+        D.papers.forEach(function (p) { out.push({ name: p.name, sub: 'Paper · ' + p.when, url: D.NEWSSTAND_URL, text: p.motto }); });
         return out;
     }
     function renderSpotlight() {

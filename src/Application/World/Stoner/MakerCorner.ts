@@ -3,13 +3,13 @@ import { menu } from './ContextMenu';
 import Application from '../../Application';
 import { canvasTexture, CM, inspectable, mat, RoundedBoxGeometry, shadows } from './props';
 import { ROOM } from './Room';
-import { StashItem } from './stash';
+import { hub, StashItem } from './stash';
 
 /**
  * CAK3D's electronics bench on the back wall above the desk: a pegboard and two
  * floating shelves holding the real hardware CAK3D tinkers with — a Raspberry Pi
  * 5, ESP32 devboards running the Marauder and the Hu-Motian radar, thumb-sized
- * Seeed XIAO boards (Biscuit, WhatTheFlock), a couple of Meshtastic LoRa nodes
+ * Seeed XIAO boards (Biscuit, What the Flock!), a couple of Meshtastic LoRa nodes
  * (a Wio Tracker and a XIAO + LoRa), and the Cheap Yellow Display. Each board is
  * modelled with its real tells — a screen, an antenna, a GPIO header, an RF can,
  * a USB-C port — so you can pick it out. Click one to look, click again (or
@@ -34,8 +34,6 @@ type Board = {
     tiny?: boolean; // a thumb-sized XIAO: castellated gold edges
 };
 
-const gh = (repo: string) => `https://github.com/real-CAK3D/${repo}`;
-
 const BOARDS: Board[] = [
     {
         name: 'Raspberry Pi 5',
@@ -46,7 +44,7 @@ const BOARDS: Board[] = [
         led: '#ff3b30',
         gpio: true,
         ports: true,
-        open: { name: 'MapPI3', description: 'Trail mapping on the Pi 5.', url: 'http://mappi3.tailac984b.ts.net/', repo: gh('MapPI3') },
+        open: { name: 'MapPI3', description: 'Trail mapping on the Pi 5.', language: 'Android · Web · Pi', url: 'http://mappi3.tailac984b.ts.net/', repo: hub('mappi3') },
     },
     {
         name: 'Cheap Yellow Display',
@@ -57,7 +55,7 @@ const BOARDS: Board[] = [
         led: '#ffcf4d',
         screen: 'cyd',
         usbc: true,
-        open: { name: 'CYD-Buddy', description: 'A desk-buddy face for the Cheap Yellow Display.', url: gh('CYD-Buddy'), repo: gh('CYD-Buddy') },
+        open: { name: 'CYD Buddy', description: 'A desk-buddy face for the CYD (ESP32 "Cheap Yellow Display") — animated eyes, moods and touch reactions.', language: 'ESP32', url: hub('cyd-buddy') },
     },
     {
         name: 'ESP32 Marauder',
@@ -79,7 +77,7 @@ const BOARDS: Board[] = [
         led: '#c040ff',
         shield: true,
         usbc: true,
-        open: { name: 'Hu-Motian', description: 'A human radar: ESP32 + a 24GHz mmWave sensor, with a live 3D dashboard.', url: gh('Hu-Motian'), repo: gh('Hu-Motian') },
+        open: { name: 'Hu-Motian', description: 'A human radar: an ESP32 + 24 GHz mmWave sensor with a live 3D room where jointed figures walk, sit and lie down where it senses you.', language: 'Web · ESP32', url: 'https://hu-motian.vercel.app', repo: hub('hu-motian') },
     },
     {
         name: 'Wio Tracker',
@@ -117,7 +115,7 @@ const BOARDS: Board[] = [
         open: { name: 'Biscuit', description: 'Biscuit firmware on a Seeed XIAO ESP32 (yattsu/biscuit).', url: 'https://github.com/yattsu/biscuit', repo: 'https://github.com/yattsu/biscuit' },
     },
     {
-        name: 'WhatTheFlock',
+        name: 'What the Flock!',
         sub: 'XIAO ESP32-S3 Sense',
         w: 2.1,
         d: 1.75,
@@ -125,7 +123,7 @@ const BOARDS: Board[] = [
         led: '#5bd1ff',
         tiny: true,
         usbc: true,
-        open: { name: 'WhatTheFlock', description: 'Flock-radar scanner on the XIAO ESP32-S3 Sense.', url: gh('WhatTheFlock'), repo: gh('WhatTheFlock') },
+        open: { name: 'What the Flock!', description: 'Spot Flock Safety plate cameras on the road — detector firmware on a XIAO ESP32-S3 plus a phone app with camera-aware navigation.', language: 'Android · Web · ESP32', url: hub('what-the-flock') },
     },
 ];
 
@@ -355,7 +353,7 @@ export default class MakerCorner {
             ctx.fillStyle = '#05080c';
             ctx.fillRect(0, 0, w, h);
             if (kind === 'cyd') {
-                // CYD-Buddy's face: two eyes on a dark screen
+                // CYD Buddy's face: two eyes on a dark screen
                 ctx.fillStyle = '#5bd1ff';
                 for (const ex of [w * 0.34, w * 0.66]) {
                     ctx.beginPath();

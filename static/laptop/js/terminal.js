@@ -12,14 +12,31 @@
         var file = function (text, extra) { return Object.assign({ type: 'file', text: text }, extra || {}); };
         var apps = {}, sites = {}, papers = {}, pics = {}, docs = {};
         D.featured.concat(D.apps).forEach(function (p) {
-            apps[slug(p.name) + (p.url ? '.webloc' : '.repo')] = file([p.name, p.description, p.language ? 'Language: ' + p.language : '', p.url ? 'URL: ' + p.url : '', p.repo ? 'Repo: ' + p.repo : ''].filter(Boolean).join('\n'), { url: p.url || p.repo });
+            apps[slug(p.name) + '.webloc'] = file([p.name, p.description, p.platforms ? 'Platforms: ' + p.platforms : '', p.url ? 'URL: ' + p.url : '', p.hub && p.hub !== p.url ? 'Page: ' + p.hub : ''].filter(Boolean).join('\n'), { url: p.url || p.hub });
         });
-        D.sites.forEach(function (s) { sites[slug(s.name) + '.webloc'] = file([s.name, s.note || '', 'URL: ' + s.url, s.repo ? 'Repo: ' + s.repo : ''].filter(Boolean).join('\n'), { url: s.url }); });
-        D.papers.forEach(function (p) { papers[p.id + '.txt'] = file([p.name, p.motto, 'Published: ' + p.when, 'By: ' + p.by, p.repo ? 'Repo: ' + p.repo : ''].filter(Boolean).join('\n'), { url: p.repo || D.NEWSSTAND_URL }); });
+        D.sites.forEach(function (s) { sites[slug(s.name) + '.webloc'] = file([s.name, s.note || '', 'URL: ' + s.url].filter(Boolean).join('\n'), { url: s.url }); });
+        D.papers.forEach(function (p) { papers[p.id + '.txt'] = file([p.name, p.motto, 'Published: ' + p.when, 'By: ' + p.by].filter(Boolean).join('\n'), { url: D.NEWSSTAND_URL }); });
+        var P = D.profile, L = D.links;
+        var about = [P.display + '  (' + P.name + ' · ' + P.brand + ')', ''].concat(P.bio, ['',
+            'Languages:  ' + P.languages.join(', '),
+            'Tools:      ' + P.tools.join(', '),
+            'Platforms:  ' + P.platforms.join(', '),
+            'Services:   ' + P.services.join(', '),
+            'Hardware:   ' + P.hardware.join(', '),
+            'Experience: ' + P.experience.map(function (e) { return e[0] + ' ' + e[1]; }).join(' · '),
+            '',
+            'Site:       ' + L.site,
+            'Builds:     ' + L.hub,
+            'GitHub:     ' + L.github,
+            'Discord:    ' + L.discord + '  (CAK3DBot ' + L.cak3dBotDiscord + ' · ZBot ' + L.zBotDiscord + ')',
+            'DayZ:       ' + L.nitrado,
+            'Instagram:  ' + L.instagram,
+            'X:          ' + L.x,
+            'YouTube:    ' + L.youtube]).join('\n');
         D.pictures.forEach(function (p) { pics[slug(p.name)] = file(null, { picture: p }); });
         C.notes.list().forEach(function (n) { docs[slug(C.notes.title(n)) + '.txt'] = file(n.text, { note: n }); });
         return dir({
-            Users: dir({ cak3d: dir({ Apps: dir(apps), Sites: dir(sites), Papers: dir(papers), Pictures: dir(pics), Documents: dir(docs), 'readme.txt': file('Type `help` to see what this shell can do.\nTry: ls Apps, cat Papers/dab.txt, open cak3d-truck.vercel.app, neofetch') }) }),
+            Users: dir({ cak3d: dir({ Apps: dir(apps), Sites: dir(sites), Papers: dir(papers), Pictures: dir(pics), Documents: dir(docs), 'about.txt': file(about, { url: L.site }), 'readme.txt': file('Type `help` to see what this shell can do.\nTry: cat about.txt, ls Apps, cat Papers/dab.txt, open cak3d-truck.vercel.app, neofetch') }) }),
             Applications: dir(Object.keys(C.apps).filter(function (k) { return !C.apps[k].hidden; }).reduce(function (o, k) { o[slug(C.apps[k].name) + '.app'] = file(null, { app: k }); return o; }, {})),
             System: dir({ 'version.txt': file('CAK3D OS X 14.20 (Ventura Haze)') })
         });
