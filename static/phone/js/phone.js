@@ -77,8 +77,8 @@
     grid: (function () { var c = ''; for (var y = 0; y < 3; y++) for (var x = 0; x < 3; x++) c += '<circle cx="' + (6 + x * 6) + '" cy="' + (6 + y * 6) + '" r="1.7" fill="currentColor" stroke="none"/>'; return svg(c); })()
   };
   var APP_GLYPH = {
-    'Arachnotes': 'spider', 'Scanimal': 'paw', 'HomeInventory': 'house', 'MapPI3': 'map', 'TorqueClock': 'timer',
-    'Arachnotes Web': 'web', 'Home Inventory': 'box', 'Map-Pi': 'pin', 'MyPetID': 'dog', 'CAK3D Creations': 'leaf',
+    'Arachnotes': 'spider', 'Scanimal': 'paw', 'Shelf & Stock': 'house', 'MapPI3': 'map', 'TorqueClock': 'timer',
+    'CAK3Dmap': 'globe', 'Home Inventory': 'box', 'Flying Flocks': 'radar', 'MyPetID': 'dog', 'CAK3D Creations': 'leaf',
     'real-cak3d': 'spark', 'TheRealZayne': 'headphones', "Zayne's B-day": 'cake', 'Corner Chronicle': 'news'
   };
 
@@ -87,7 +87,7 @@
    * ===================================================================== */
   var coverApps = window.CAK3D_PHONE_APPS || [];
   var tools = window.CAK3D_TOOLS || [];
-  var toolApps = tools.map(function (t) { return { name: t.name, kind: 'tool', tool: t, color: t.color, glyph: t.glyph, url: t.launch, repo: t.repo }; });
+  var toolApps = tools.map(function (t) { return { name: t.name, kind: 'tool', tool: t, color: t.color, glyph: t.glyph, url: t.launch, page: t.page }; });
   var terminalApp = { name: 'Terminal', kind: 'stub', builtin: 'terminal', color: '#2b2f36', icon: '>_', url: '' };
   // the cover apps and the maker tools overlap (e.g. Scanimal, MapPI3): keep the first of each
   // by name or by URL, so the drawer doesn't show the same project twice. The richer cover
@@ -429,11 +429,10 @@
     glyph.innerHTML = iconHtml(app, ctx.big);
     wrap.appendChild(glyph);
     if (!ctx.big) wrap.appendChild(el('h2', null, app.name));
-    wrap.appendChild(el('p', null, 'Android app · scan the code from a real phone to grab the APK from the latest GitHub release.' + (app.note ? ' ' + app.note + '.' : '')));
+    wrap.appendChild(el('p', null, 'Android app · scan the code from a real phone to open its CAK3D_Creations page and install it from there.' + (app.note ? ' ' + app.note + '.' : '')));
     var qr = el('div', 'qr'); qr.innerHTML = makeQR(app.url); wrap.appendChild(qr);
     var links = el('div', 'links');
-    links.innerHTML = '<a href="' + esc(app.url) + '" target="_blank" rel="noopener">Open release page</a>' +
-      (app.repo ? '<a class="ghost" href="' + esc(app.repo) + '" target="_blank" rel="noopener">View source on GitHub</a>' : '');
+    links.innerHTML = '<a href="' + esc(app.url) + '" target="_blank" rel="noopener">Open install page</a>';
     wrap.appendChild(links);
     if (ctx.big) { var card = el('div', 'ou-card'); card.appendChild(wrap); ctx.host.appendChild(card); }
     else ctx.host.appendChild(wrap);
@@ -474,7 +473,7 @@
         '<div class="ou-card"><div class="ou-hero"><span class="icon" style="background:' + grad(t.color) + '">' + ICON[t.glyph] + '</span>' +
           '<div><h2>' + esc(t.name) + '</h2><div class="tag">' + esc(t.tag) + '</div></div></div>' +
           '<div class="ou-actions"><a class="ou-btn" href="' + esc(t.launch) + '" target="_blank" rel="noopener">' + esc(t.launchLabel || 'Launch') + '</a>' +
-          (t.repo !== t.launch ? '<a class="ou-btn tonal" href="' + esc(t.repo) + '" target="_blank" rel="noopener">GitHub repo</a>' : '') + '</div></div>' +
+          (t.page && t.page !== t.launch ? '<a class="ou-btn tonal" href="' + esc(t.page) + '" target="_blank" rel="noopener">' + esc(t.pageLabel || 'Project page') + '</a>' : '') + '</div></div>' +
         '<div class="ou-card"><h3>About</h3><p>' + esc(t.desc) + '</p></div>' +
         '<div class="ou-card"><h3>Hardware</h3><div class="ou-hw">' + esc(t.hw) + '</div></div>' +
         '<div class="ou-card"><h3>Features</h3><ul class="ou-list">' + feats + '</ul></div>' +
@@ -529,8 +528,8 @@
   var CONVOS = [
     { name: 'Crew', color: '#7a5cff', msgs: [['them', 'yo did the silk console deploy?'], ['me', 'pushing to vercel rn 🕷️'], ['them', 'the room looks unreal btw'], ['me', 'wait till you unfold the phone']] },
     { name: 'Spac3-Gh0st', color: '#b96bff', msgs: [['them', '(◕‿◕) all services up'], ['me', 'nice, tailnet only right?'], ['them', 'always. loopback or tailscale.']] },
-    { name: 'CYD-Buddy', color: '#e0a800', msgs: [['them', 'feed me pls'], ['me', 'feed'], ['them', 'nom. health +2.0']] },
-    { name: 'WhatTheFlock', color: '#22b864', msgs: [['them', 'drive logged: 0 detections'], ['me', 'quiet road today']] }
+    { name: 'CYD Buddy', color: '#e0a800', msgs: [['them', 'feed me pls'], ['me', 'feed'], ['them', 'nom. health +2.0']] },
+    { name: 'What the Flock!', color: '#22b864', msgs: [['them', 'drive logged: 0 detections'], ['me', 'quiet road today']] }
   ];
   var convoIdx = 0;
   function stubMessages(ctx) {
@@ -643,7 +642,7 @@
      screen and are stopped by hideView(). ---- */
   var termOut = null, termInput = null, termWrap = null;
   var termAnim = null, termBootTimers = [], termBusy = false, termLiveType = null, histIdx = -1;
-  var TERM_ALIAS = { flock: 'WhatTheFlock', whattheflock: 'WhatTheFlock', marauder: 'ESP32 Marauder', biscuit: 'Biscuit', meshtastic: 'Meshtastic', mesh: 'Meshtastic', espwatch: 'ESP-Watch', cydbuddy: 'CYD-Buddy', spac3ghost: 'Spac3-Gh0st' };
+  var TERM_ALIAS = { flock: 'What the Flock!', whattheflock: 'What the Flock!', marauder: 'ESP32 Marauder', biscuit: 'Biscuit', meshtastic: 'Meshtastic', mesh: 'Meshtastic', espwatch: 'GTA-Watch', gtawatch: 'GTA-Watch', cydbuddy: 'CYD Buddy', spac3ghost: 'Spac3-Gh0st', flockedup: 'Flocked Up', maurcak3d: 'MaurCAK3D', wtbleep: 'wtBLEep', humotian: 'Hu-Motian' };
   var PROMPT_TOP = '┌──(<span class="u">cak3d㊗fold</span>)-[<span class="p">~</span>]';
   var PROMPT_BOT = '└─$';
   var KALI_DRAGON = [
@@ -830,7 +829,7 @@
     stopTermLive(); termBusy = true; termLiveType = 'log';
     out('dim', '[sim] journalctl -f  — press Ctrl+C to stop');
     var svcs = ['NetworkManager', 'kernel', 'wpa_supplicant', 'bluetoothd', 'silk-console', 'meshtastic', 'sshd'];
-    var msgs = ['device wlan0: link up', 'authenticated with ap', 'scan completed: 14 results', 'BLE adv rx from CYD-Buddy', 'mesh node !a21c4e90 seen (1 hop)', 'session opened for user cak3d', 'heartbeat ok'];
+    var msgs = ['device wlan0: link up', 'authenticated with ap', 'scan completed: 14 results', 'BLE adv rx from CYD Buddy', 'mesh node !a21c4e90 seen (1 hop)', 'session opened for user cak3d', 'heartbeat ok'];
     termAnim = setInterval(function () {
       if (!termOut) { stopTermLive(); return; }
       var now = new Date(), t = now.toTimeString().slice(0, 8);

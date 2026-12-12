@@ -3,33 +3,32 @@ import Application from '../../Application';
 import { canvasTexture, CM, FLOOR_Y, inspectable, mat, RoundedBoxGeometry, shadows } from './props';
 import { menu } from './ContextMenu';
 import { ROOM } from './Room';
-import { StashItem } from './stash';
+import { hub, StashItem } from './stash';
 
-/** Ibby's mobile auto service: the tools in the box open it */
+/** Ibby's mobile auto service and CAK3D's shop timer: the tools in the box open them */
 const IBBY: { [tool: string]: StashItem } = {
     wrench: {
         name: 'IbbyAutoWorks · Request Service',
         description: 'Mobile Auto Service: book a repair.',
         url: 'https://ibbyautoworks.vercel.app/request',
-        repo: 'https://github.com/IbbyAutoWorks/IbbyAutoWorks.github.io',
     },
     ratchet: {
         name: 'IbbyAutoWorks',
         description: 'Mobile Auto Service',
         url: 'https://ibbyautoworks.github.io/',
-        repo: 'https://github.com/IbbyAutoWorks/IbbyAutoWorks.github.io',
     },
     screwdriver: {
-        name: 'IbbyAutoWorks on GitHub',
-        description: 'Source for the Mobile Auto Service site.',
-        url: 'https://github.com/IbbyAutoWorks/IbbyAutoWorks.github.io',
-        repo: 'https://github.com/IbbyAutoWorks/IbbyAutoWorks.github.io',
+        name: 'TorqueClock',
+        description: 'A phone-first mechanic shift and job timer — clock jobs, tally the day, and keep the shop running on time.',
+        language: 'Android · Web',
+        url: hub('torqueclock'),
     },
 };
 
 /**
  * A red mechanic's toolbox and a pair of work boots by the door. Click the box
  * to look, click again to open the lid, then pick a tool to open IbbyAutoWorks
+ * (wrench, ratchet) or TorqueClock (screwdriver)
  * on the PC.
  */
 export default class Toolbox {

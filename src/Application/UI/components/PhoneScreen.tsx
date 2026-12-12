@@ -34,8 +34,9 @@ const PhoneScreen: React.FC = () => {
         setOpen(false);
         eventBus.dispatch('phoneClosed', {});
     };
-    // framed sites can't run inside the phone: GitHub pages and the private tailnet ones
-    const framable = app && app.kind === 'web' && app.url.indexOf('.ts.net') < 0;
+    // some sites can't run inside the phone: the private tailnet ones and any that refuse framing
+    const NO_FRAME = ['.ts.net', 'arachnotes-web.vercel.app'];
+    const framable = app && app.kind === 'web' && !NO_FRAME.some((h) => app.url.indexOf(h) >= 0);
 
     return (
         <div id="prevent-click" style={styles.backdrop} onMouseDown={close}>
@@ -71,17 +72,13 @@ const PhoneScreen: React.FC = () => {
                     <div style={styles.detail}>
                         <div style={Object.assign({}, styles.bigIcon, { background: app.color })}>{app.icon}</div>
                         <h2 style={{ margin: '8px 0' }}>{app.name}</h2>
-                        <p style={styles.dim}>{app.kind === 'android' ? 'Android app · APK on GitHub Releases' : app.note || 'Web app'}</p>
+                        <p style={styles.dim}>{app.kind === 'android' ? 'Android app · install it from its CAK3D_Creations page' : app.note || 'Web app'}</p>
                         <a style={styles.button} href={app.url} target="_blank" rel="noreferrer">
-                            {app.kind === 'android' ? 'Download APK' : 'Open'}
+                            {app.kind === 'android' ? 'Get the app' : 'Open'}
                         </a>
-                        {app.repo && (
-                            <a style={styles.link} href={app.repo} target="_blank" rel="noreferrer">
-                                source on GitHub
-                            </a>
-                        )}
+                        {app.kind === 'android' && app.note && <p style={styles.dim}>{app.note}</p>}
                         <QR text={app.url} />
-                        <p style={styles.dim}>Scan with your phone to {app.kind === 'android' ? 'download and install' : 'open it, then "Add to Home screen"'}</p>
+                        <p style={styles.dim}>Scan with your phone to {app.kind === 'android' ? 'open its page and install it' : 'open it, then "Add to Home screen"'}</p>
                     </div>
                 )}
                 {app && framable && (

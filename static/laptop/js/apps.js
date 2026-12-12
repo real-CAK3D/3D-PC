@@ -391,10 +391,10 @@
     ];
     function folderItems(id) {
         if (id === 'home') return FOLDERS.filter(function (f) { return f.id !== 'home' && f.id !== 'trash'; }).map(function (f) { return { name: f.name, kind: 'Folder', icon: f.icon, folder: f.id, info: '' }; });
-        if (id === 'apps') return D.featured.map(function (p) { return { name: p.name, kind: 'Featured' + (p.language ? ' · ' + p.language : ''), icon: p.url ? 'link' : 'code', desc: p.description, url: p.url, repo: p.repo, info: p.language || '' }; })
-            .concat(D.apps.map(function (p) { return { name: p.name, kind: (p.language || 'Project'), icon: p.url ? 'link' : 'code', desc: p.description, url: p.url, repo: p.repo, info: p.url ? hostOf(p.url) : 'GitHub' }; }));
-        if (id === 'sites') return D.sites.map(function (s) { return { name: s.name, kind: 'Website', icon: 'link', desc: s.note || '', url: s.url, repo: s.repo, info: hostOf(s.url) }; });
-        if (id === 'papers') return D.papers.map(function (p) { return { name: p.name, kind: 'Paper · ' + p.when, paper: p, desc: p.motto + ' (by ' + p.by + ')', url: p.repo || D.NEWSSTAND_URL, repo: p.repo, newsstand: true, info: p.when }; });
+        if (id === 'apps') return D.featured.map(function (p) { return { name: p.name, kind: 'Featured' + (p.platforms ? ' · ' + p.platforms : ''), icon: 'link', desc: p.description, url: p.url, hub: p.hub, info: p.platforms || '' }; })
+            .concat(D.apps.map(function (p) { return { name: p.name, kind: (p.category ? p.category + ' · ' : '') + (p.platforms || 'Project') + (p.wip ? ' · WIP' : ''), icon: 'link', desc: p.description, url: p.url, hub: p.hub, info: hostOf(p.url) }; }));
+        if (id === 'sites') return D.sites.map(function (s) { return { name: s.name, kind: 'Website', icon: 'link', desc: s.note || '', url: s.url, info: hostOf(s.url) }; });
+        if (id === 'papers') return D.papers.map(function (p) { return { name: p.name, kind: 'Paper · ' + p.when, paper: p, desc: p.motto + ' (by ' + p.by + ')', url: D.NEWSSTAND_URL, newsstand: true, info: p.when }; });
         if (id === 'pictures') return D.pictures.map(function (p) { return { name: p.name, kind: 'JPEG image', picture: p, info: 'Photo' }; });
         if (id === 'documents') return C.notes.list().map(function (n) { return { name: C.notes.title(n), kind: 'Note', icon: 'doc', note: n, info: new Date(n.updated).toLocaleDateString() }; });
         return [];
@@ -403,7 +403,7 @@
         if (it.folder) { win.data.go(it.folder); return; }
         if (it.picture) { C.open('photos', { src: it.picture.src, name: it.picture.name }); return; }
         if (it.note) { C.open('notes', { file: C.notes.title(it.note) }); return; }
-        C.openUrl(it.url || it.repo);
+        C.openUrl(it.url || it.hub);
     }
     C.register('finder', {
         name: 'Finder', icon: 'finder', keywords: 'files explorer folders projects apps sites papers pictures', w: 860, h: 520,
@@ -454,7 +454,7 @@
                 var acts = h('div', { class: 'actions' });
                 if (it.url && !it.newsstand) acts.appendChild(h('button', { class: 'btn primary', type: 'button', text: 'Open ' + hostOf(it.url), onclick: function () { C.openUrl(it.url); } }));
                 if (it.newsstand) acts.appendChild(h('button', { class: 'btn primary', type: 'button', text: 'Open in the NewsStand', onclick: function () { C.openUrl(D.NEWSSTAND_URL); } }));
-                if (it.repo) acts.appendChild(h('button', { class: 'btn', type: 'button', text: 'View on GitHub', onclick: function () { C.openUrl(it.repo); } }));
+                if (it.hub && it.hub !== it.url) acts.appendChild(h('button', { class: 'btn', type: 'button', text: 'CAK3D_Creations page', onclick: function () { C.openUrl(it.hub); } }));
                 if (it.folder || it.picture || it.note) acts.appendChild(h('button', { class: 'btn primary', type: 'button', text: 'Open', onclick: function () { openItem(it, win); } }));
                 details.appendChild(acts);
             }

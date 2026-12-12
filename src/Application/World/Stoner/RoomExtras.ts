@@ -11,7 +11,6 @@ export const myPetId: StashItem = {
     name: 'MyPetID',
     description: 'MyPetID: a home for your pet’s ID, info and contacts.',
     url: 'https://mypetid.vercel.app/',
-    repo: 'https://github.com/MyPetID-Home/MyPetID-Home.github.io',
 };
 
 const DOOR = { x: 1200, width: 3000, height: 7000 };

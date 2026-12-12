@@ -57,8 +57,45 @@ export const CERTIFICATES: Certificate[] = [
         ],
         stack: 'Python · Raspberry Pi 5 · JavaScript · Tailscale · GPLv3',
         issued: 'October 2026',
-        url: 'https://github.com/real-CAK3D/Spac3-Gh0st',
-        urlLabel: 'See it on GitHub',
+        url: 'https://cak3dcreations.vercel.app/app.html?id=spac3-gh0st',
+        urlLabel: 'See it on CAK3D_Creations',
+    },
+    {
+        id: 'arachnotes',
+        done: true,
+        title: 'Certificate of Completion',
+        awardedTo: 'Arachnotes',
+        forWhat: 'Reading & study app for Android and the web',
+        summary:
+            'Give it any text and an animated spider crawls it keyword by keyword, sorts the keywords into topics, and spins it into a study guide, flashcards, a keyword map and cited notes. Keyword finding, topics, the map and citations all run on the device.',
+        highlights: [
+            'Reads almost anything: web pages, PDFs, EPUBs, Office files, subtitles, code and photos of pages',
+            'Topics and keywords sorted live by the spider, with how sure it is',
+            'Study material: study guide, spaced-repetition flashcards, keyword map, timeline and outline',
+            'Real citations in APA, MLA or Chicago, plus Zotero and BibTeX export',
+            'Ask the text questions, with an optional AI, including a free one that runs on your device',
+            'No accounts: move crawls between devices with a code',
+        ],
+        url: 'https://arachnotes-web.vercel.app',
+        urlLabel: 'Open Arachnotes',
+    },
+    {
+        id: 'flying-flocks',
+        done: true,
+        title: 'Certificate of Completion',
+        awardedTo: 'Flying Flocks',
+        forWhat: 'Multi-band wardriving app & ESP32 RF fleet',
+        summary:
+            'The home base for the whole fleet. The phone alone already wardrives Wi-Fi and Bluetooth; add ESP32-C5 "Biscuit" boards (or the Flocked Up T-Embed) and every radio streams onto one shared, scored, living map.',
+        highlights: [
+            'Multi-band wardriving: Wi-Fi APs & stations, Bluetooth/BLE, sub-GHz and plate cameras, all geo-tagged',
+            'ESP32-C5 "Biscuit" fleet or phone-only: external boards feed the same map over USB',
+            'Fleet Health + triangulation: per-board telemetry, and a signal heard by two boards points at where it is',
+            'Live online layer: sightings sync to a shared map with leaderboards and territory',
+            'ESP Marauder support, plus the Flocked Up, MaurCAK3D and wtBLEep firmware joining the fleet',
+        ],
+        url: 'https://cak3dcreations.vercel.app/app.html?id=flying-flocks',
+        urlLabel: 'See it on CAK3D_Creations',
     },
 ];
 

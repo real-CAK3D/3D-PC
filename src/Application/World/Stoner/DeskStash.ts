@@ -612,9 +612,15 @@ function floppy(item: StashItem) {
         ctx.fillStyle = '#1b1b1b';
         ctx.textAlign = 'center';
         fitText(ctx, item.name, w / 2, h * 0.68, w * 0.74, 34, 'bold');
-        ctx.font = '18px "Courier New", monospace';
+        // the platforms line (shrinks to fit, e.g. "Android · Web · ESP32")
+        const sub = item.url && !item.language ? 'website' : item.language || 'app';
+        let px = 18;
+        do {
+            ctx.font = `${px}px "Courier New", monospace`;
+            px -= 1;
+        } while (ctx.measureText(sub).width > w * 0.76 && px > 10);
         ctx.fillStyle = '#555';
-        ctx.fillText(item.url && !item.language ? 'website' : item.language || 'app', w / 2, h * 0.84);
+        ctx.fillText(sub, w / 2, h * 0.84);
     });
     const body = new THREE.MeshStandardMaterial({ color: '#1d1d22', roughness: 0.5 });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(9 * CM, 9 * CM, 0.35 * CM), [
